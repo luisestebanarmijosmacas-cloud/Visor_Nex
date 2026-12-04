@@ -77,6 +77,7 @@
       spots.push({position:Cesium.Cartesian3.clone(position),height:c.height,lat:Cesium.Math.toDegrees(c.latitude),lon:Cesium.Math.toDegrees(c.longitude)});
       drawSpots();
       showStatus('P'+String(spots.length).padStart(3,'0')+' · h WGS84 '+f(c.height)+' m. Haz clic para añadir otra cota.', 'success');
+      window.NexAnalytics?.event('level_added','levels');
     } catch(e){console.error('Error al colocar cota',e);notify('No se pudo colocar la cota en ese punto.');}
   }
   function clearSpots() {
@@ -99,6 +100,7 @@
     const a=document.createElement('a');a.href=url;
     a.download='GeoBIM_Cotas_'+new Date().toISOString().slice(0,10)+'.csv';
     document.body.append(a);a.click();a.remove();
+    window.NexAnalytics?.event('export_generated','levels');
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function updateOffset() {
@@ -196,6 +198,7 @@
         }
       }
       contourCount=result.segments.length;
+      window.NexAnalytics?.event('contours_loaded','contours');
       $('levelsContoursCount').textContent=contourCount+' curvas · '+result.vertexCount+' vértices';
       $('levelsContoursClear').disabled=false;
       $('levelsContoursVisible').disabled=false;
