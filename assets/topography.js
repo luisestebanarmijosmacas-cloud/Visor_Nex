@@ -238,5 +238,5 @@
     $('topoExportBtn').addEventListener('click',csv);
     reset(false);
   }
-  window.GeoBIMTopo={init,toggle,pick,close,isPicking:()=>active,resetForModel:()=>reset(true)};
+  window.GeoBIMTopo={init,toggle,pick,close,isPicking:()=>active,resetForModel:()=>reset(true),reportData:()=>{if(!points.length)return null;const ps=points.map(data),rows=[['Parámetro','Valor']];ps.forEach((p,i)=>{const k=i?'B':'A';rows.push([k+' · Latitud WGS84 (°)',p.lat.toFixed(8)],[k+' · Longitud WGS84 (°)',p.lon.toFixed(8)],[k+' · h elipsoidal (m)',p.h.toFixed(3)]);if(p.utm)rows.push([k+' · UTM EPSG',String(p.utm.epsg)],[k+' · Este (m)',p.utm.easting.toFixed(3)],[k+' · Norte (m)',p.utm.northing.toFixed(3)]);rows.push([k+' · ECEF X (m)',p.point.x.toFixed(3)],[k+' · ECEF Y (m)',p.point.y.toFixed(3)],[k+' · ECEF Z (m)',p.point.z.toFixed(3)]);});if(ps.length===2){const d=difference(ps[0],ps[1]);for(const [k,v] of [['Desnivel B-A (m)',d.delta],['Horizontal ENU (m)',d.horizontal],['Distancia 3D (m)',d.spatial],['Pendiente (%)',d.slope],['Ángulo (°)',d.angle],['Azimut (°)',d.azimuth]])rows.push([k,Number.isFinite(v)?v.toFixed(3):'—']);}return {title:'Coordenadas y resultados topográficos',rows};}};
 })();

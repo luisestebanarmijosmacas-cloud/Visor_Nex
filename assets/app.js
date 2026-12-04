@@ -547,6 +547,37 @@
         $('levelsBtn').disabled=true;
         console.warn('El módulo de cotas no está disponible.');
       }
+      if (window.NexReportStudio) {
+        window.NexReportStudio.init({
+          capture: async () => {
+            if (!currentTileset || !$('loadingLayer').hidden) throw Error('Abra un modelo y espere a que termine su carga.');
+            viewer.scene.requestRender();
+            await new Promise((resolve,reject)=>{
+              let timer;
+              const remove=viewer.scene.postRender.addEventListener(()=>{clearTimeout(timer);remove();resolve();});
+              timer=setTimeout(()=>{remove();reject(Error('No se pudo renderizar la escena.'));},3000);
+            });
+            if (!currentTileset) throw Error('El modelo cambió durante la captura.');
+            const c=viewer.scene.canvas,f=viewer.camera.frustum;
+            if(!c.width||!c.height)throw Error('El canvas no está disponible.');
+            const isPlan=f instanceof Cesium.OrthographicFrustum && Math.abs(viewer.camera.pitch+Math.PI/2)<0.01;
+            const meters=isPlan&&Number.isFinite(f.width)&&f.width>0?f.width:0;
+            return {src:c.toDataURL('image/png'),iw:c.width,ih:c.height,meters,calibration:'ortho',model:currentModel?.name||'',title:(currentModel?.name||'Modelo')+' · '+(isPlan?'Planta ortográfica':'Vista 3D')+(currentTileset.tilesLoaded?'':' · LOD pendiente')};
+          },
+          results: kind => {
+            if(kind==='profile')return window.GeoBIMProfiles?.reportData();
+            if(kind==='topo')return window.GeoBIMTopo?.reportData();
+            if(kind==='levels')return window.GeoBIMLevels?.reportData();
+            if(kind==='measure' && measureFinished && lastMeasureMode && measurePoints.length>=MEASURE_MODES[lastMeasureMode].minimum){
+              const mode=lastMeasureMode, area=mode==='area';
+              const rows=[['Parámetro','Valor'],['Modo',MEASURE_MODES[mode].name],['Vértices',String(measurePoints.length)],[area?'Perímetro 3D (m)':'Longitud 3D (m)',totalLength(measurePoints,area).toFixed(3)]];
+              if(area)rows.push(['Área horizontal ENU (m²)',horizontalArea(measurePoints).toFixed(3)]);
+              return {title:'Medición finalizada',rows};
+            }
+            return null;
+          }
+        });
+      }
       renderModels(); setQuality(); updateViewCube();
       const params = new URLSearchParams(window.location.search);
       const external = null; // No abrir URL arbitraria

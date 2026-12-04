@@ -251,5 +251,5 @@
     $('levelsContoursVisible').addEventListener('change',e=>setContoursVisible(e.target.checked));
     resetForModel();
   }
-  window.GeoBIMLevels={init,pick,toggle,close,resetForModel,isPicking:()=>active};
+  window.GeoBIMLevels={init,pick,toggle,close,resetForModel,isPicking:()=>active,reportData:()=>spots.length?{title:'Cotas puntuales · WGS84',rows:[['Punto','Latitud °','Longitud °','h elip. m','Ajuste m','Cota m'],...spots.map((p,i)=>['P'+String(i+1).padStart(3,'0'),p.lat.toFixed(8),p.lon.toFixed(8),p.height.toFixed(3),offset.toFixed(3),(p.height+offset).toFixed(3)])]}:null};
 })();

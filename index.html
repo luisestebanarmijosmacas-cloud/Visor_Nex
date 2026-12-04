@@ -28,7 +28,7 @@
       <header class="topbar">
         <button type="button" class="mobile-only icon-btn" id="menuToggle" aria-label="Mostrar proyectos">☰</button>
         <div><div class="eyebrow">VISUALIZADOR GEOSPACIAL / 3D TILES</div><h1 id="modelTitle">Explorador 3D</h1></div>
-        <div class="header-actions nex-actions"><button id="nexFull" type="button">Pantalla completa</button><span class="live-pill"><i aria-hidden="true"></i> ONLINE · CESIUMJS</span><button type="button" class="button button-ghost" id="shareBtn" title="Copiar enlace del modelo">Compartir ↗</button></div>
+        <div class="header-actions nex-actions"><button id="nexReport" type="button" disabled>Report Studio</button><button id="nexFull" type="button">Pantalla completa</button><span class="live-pill"><i aria-hidden="true"></i> ONLINE · CESIUMJS</span><button type="button" class="button button-ghost" id="shareBtn" title="Copiar enlace del modelo">Compartir ↗</button></div>
       </header>
       <section class="viewport" aria-label="Visualización tridimensional">
         <div id="cesiumContainer"></div>
@@ -169,10 +169,11 @@
   <script src="https://cdn.jsdelivr.net/npm/cesium@1.138.0/Build/Cesium/Cesium.js"></script>
   <script src="assets/nex-analytics.js?v=03"></script>
   <script src="assets/models.js"></script>
-  <script src="assets/profiles.js?v=nex03"></script>
-  <script src="assets/topography.js?v=nex03"></script>
-  <script src="assets/levels.js?v=nex03"></script>
+  <script src="assets/profiles.js?v=nex04-report"></script>
+  <script src="assets/topography.js?v=nex04-report"></script>
+  <script src="assets/levels.js?v=nex04-report"></script>
   <script src="assets/nex-ui.js"></script>
-  <script defer src="assets/app.js?v=nex03"></script>
+  <script src="assets/report-studio.js?v=1"></script>
+  <script defer src="assets/app.js?v=nex04-report"></script>
 </body>
 </html>
