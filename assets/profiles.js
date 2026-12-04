@@ -367,5 +367,5 @@
     resetData(false);
   }
   window.GeoBIMProfiles={init, toggle, isPicking:()=>active&&collecting&&!busy, pick:selectPoint,
-    close,resetForModel};
+    close,resetForModel,reportData:()=>sampled.length?{title:'Perfil '+mode+' · WGS84',points:sampled.map(p=>[p.distance,Number.isFinite(p.height)?p.height:null])}:null};
 })();
