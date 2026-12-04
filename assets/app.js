@@ -95,6 +95,7 @@
   async function loadModel(model, updateHistory = true) {
     const previous = currentModel;
     currentModel = model;
+    window.NexAnalytics?.modelEvent("model_open",model.id);
     removeCurrentModel();
     renderModels($('modelSearch').value);
     $('modelTitle').textContent = model.name;
@@ -118,6 +119,7 @@
       await viewer.zoomTo(tileset);
       if (currentModel !== model) return;
       $('stateText').textContent = 'Modelo cargado correctamente';
+      window.NexAnalytics?.modelEvent('model_ready',model.id);
       hideLoading();
       if (updateHistory) {
         const u = new URL(window.location.href);
@@ -132,6 +134,7 @@
       currentModel = previous === model ? null : model;
       hideLoading();
       $('stateText').textContent = 'Error al abrir el tileset';
+      window.NexAnalytics?.modelEvent('model_error',model.id);
       $('modelDescription').textContent = `${e?.message || 'No se pudo cargar el modelo.'} Comprueba tileset.json, los archivos vinculados y los permisos CORS.`;
       notify('No se pudo abrir el tileset. Revisa la ruta y CORS.');
       console.error('Error cargando 3D Tiles:', e);
@@ -364,6 +367,7 @@
       ? 'Área horizontal: ' + formatArea(horizontalArea(measurePoints))
       : 'Distancia 3D: ' + formatLength(totalLength(measurePoints));
     notify('Medición finalizada.');
+    window.NexAnalytics?.event('measurement_completed',mode);
   }
   function undoMeasurePoint() {
     if (!measurePoints.length || !lastMeasureMode) return;
