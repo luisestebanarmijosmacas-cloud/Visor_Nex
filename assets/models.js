@@ -1,0 +1,2 @@
+// Catálogo de prueba. Solo modelos sintéticos autorizados.
+window.GEOBIM_MODELS = [{id:'demo',name:'Terreno sintético · DEMO',category:'CLOUDFLARE R2',location:'Escena ficticia',year:'2026',format:'3D Tiles 1.1',projection:'WGS84 / ECEF',description:'Modelo sintético de prueba desde R2. No representa un levantamiento real.',url:'https://visor-nex-api-test.leam-f59.workers.dev/models/demo/tileset.json'}];

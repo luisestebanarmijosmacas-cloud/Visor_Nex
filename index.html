@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Visualizador web de modelos fotogramétricos 3D Tiles y portafolio técnico BIM.">
+  <meta name="theme-color" content="#0d1727">
+  <title>Visor_Nex · BIM Build Partners</title><link rel="icon" href="assets/Concepto_02_Favicon.svg">
+  <script>window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.138.0/Build/Cesium/';</script>
+  <link href="https://cdn.jsdelivr.net/npm/cesium@1.138.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <link href="assets/style.css?v=6" rel="stylesheet"><link rel="stylesheet" href="assets/nex.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><img class="logo-dark" src="assets/Concepto_02_dark.svg" alt="Visor_Nex · BIM Build Partners · by LEAM"></div>
+      <div class="side-title"><span>EXPLORADOR DE PROYECTOS</span><span id="modelCount">0 modelos</span></div>
+      <label for="modelSearch" class="sr-only">Buscar modelos</label>
+      <div class="search-box"><span aria-hidden="true">⌕</span><input id="modelSearch" type="search" placeholder="Buscar proyecto…" autocomplete="off"></div>
+      <div class="model-list" id="modelList" aria-label="Lista de modelos"></div>
+      <div class="sidebar-bottom">
+        <div class="help-title">¿TIENES OTRO TILESET?</div>
+        <p>Pega la dirección pública de un <code>tileset.json</code> (con CORS habilitado si es externo).</p>
+        <form id="urlForm"><label for="tilesetUrl" class="sr-only">Dirección del tileset JSON</label><input id="tilesetUrl" type="url" placeholder="https://…/tileset.json" required><button type="submit" class="button button-secondary">Abrir URL ↗</button></form>
+      </div><div class="nex-access"><div class="nex-pilot">VISOR_NEX · V0.2 TEST</div><p id="nexAccessStatus">Modelo sintético desde Cloudflare R2.</p><p>Analítica propia: pendiente de implementación.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacidad</a></p></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="mobile-only icon-btn" id="menuToggle" aria-label="Mostrar proyectos">☰</button>
+        <div><div class="eyebrow">VISUALIZADOR GEOSPACIAL / 3D TILES</div><h1 id="modelTitle">Explorador 3D</h1></div>
+        <div class="header-actions nex-actions"><button id="nexFull" type="button">Pantalla completa</button><span class="live-pill"><i aria-hidden="true"></i> ONLINE · CESIUMJS</span><button type="button" class="button button-ghost" id="shareBtn" title="Copiar enlace del modelo">Compartir ↗</button></div>
+      </header>
+      <section class="viewport" aria-label="Visualización tridimensional">
+        <div id="cesiumContainer"></div>
+        <div class="view-top-left"><span class="system-label">ESPACIO DE VISUALIZACIÓN 3D</span><span class="model-type" id="modelType">3D TILES</span></div>
+        <div class="view-top-right">
+          <button type="button" class="tool-btn" id="zoomBtn" title="Enfocar modelo" aria-label="Encuadrar modelo">◎ <span>Encuadrar</span></button>
+          <button type="button" class="tool-btn" id="measureBtn" title="Distancia entre dos puntos" aria-label="Medir distancia entre dos puntos">⌁ <span>2 puntos</span></button>
+          <button type="button" class="tool-btn" id="routeBtn" title="Medir ruta 3D con varios puntos" aria-label="Medir polilínea o ruta">⌁ <span>Polilínea</span></button>
+          <button type="button" class="tool-btn" id="areaBtn" title="Medir área horizontal de un polígono" aria-label="Medir área">▱ <span>Área</span></button>
+          <button type="button" class="tool-btn profile-tool-btn" id="profileBtn" title="Perfiles longitudinales y transversales" aria-label="Abrir perfiles topográficos">⌁ <span>Perfiles</span></button>
+          <button type="button" class="tool-btn topo-tool-btn" id="topoBtn" title="Coordenadas XYZ, pendiente y desnivel" aria-label="Herramientas topográficas">⊕ <span>Topografía</span></button>
+          <button type="button" class="tool-btn levels-tool-btn" id="levelsBtn" title="Colocar cotas de elevación y mostrar curvas de nivel" aria-label="Cotas y curvas de nivel">⌖ <span>Cotas</span></button>
+          <button type="button" class="tool-btn" id="resetMeasureBtn" title="Borrar medición" aria-label="Limpiar mediciones">× <span>Limpiar</span></button>
+        </div>
+        <div class="levels-panel" id="levelsPanel" hidden aria-label="Cotas puntuales y curvas de nivel">
+          <div class="levels-head">
+            <div><strong>Cotas y curvas de nivel</strong><small>FOTOGRAMETRÍA · WGS84</small></div>
+            <button type="button" id="levelsClose" aria-label="Cerrar cotas" title="Cerrar cotas">×</button>
+          </div>
+          <p id="levelsStatus" class="levels-status" aria-live="polite">Haz clic sobre el modelo 3D para colocar cotas.</p>
+          <div class="levels-row">
+            <span id="levelsCount">0 cotas</span>
+            <label for="levelsOffset">Ajuste de cota (m)</label>
+            <input id="levelsOffset" type="number" value="0" step="0.01" min="-10000" max="10000" title="Corrección manual solo para etiquetas y CSV, no cambia las coordenadas" />
+          </div>
+          <div class="levels-buttons">
+            <button type="button" id="levelsUndo" disabled>Deshacer</button>
+            <button type="button" id="levelsClear">Borrar cotas</button>
+            <button type="button" id="levelsExport" disabled>↓ CSV</button>
+          </div>
+          <div class="levels-divider"></div>
+          <div class="levels-contours-header"><strong>Curvas de nivel</strong><small>Capa vectorial externa</small></div>
+          <p class="levels-description">Importa un archivo GeoJSON WGS84 con líneas que incluyan coordenada Z o atributo de elevación. Las curvas deben proceder de un DEM validado, no se generan desde la textura.</p>
+          <label class="levels-file-label" for="levelsContoursFile">Seleccionar GeoJSON de curvas</label>
+          <input id="levelsContoursFile" type="file" accept=".geojson,.json,application/geo+json,application/json" />
+          <div class="levels-curve-row">
+            <span id="levelsContoursCount">Sin curvas cargadas</span>
+            <label><input id="levelsContoursVisible" type="checkbox" checked disabled /> Visibles</label>
+          </div>
+          <button type="button" id="levelsContoursClear" class="levels-clear-contours" disabled>Quitar curvas</button>
+          <div class="levels-warning">Las cotas se obtienen de la malla 3D en altura elipsoidal WGS84. El ajuste solo afecta a las etiquetas; para que las curvas coincidan con la malla, deben estar georreferenciadas en el mismo sistema horizontal y vertical. No corresponde automáticamente al datum local ni a una cota sobre el nivel del mar.</div>
+        </div>
+        <div class="topo-panel" id="topoPanel" hidden aria-label="Coordenadas y mediciones topográficas">
+          <div class="topo-head">
+            <div><strong>Herramientas topográficas</strong><small>COORDENADAS · PENDIENTES · DESNIVELES</small></div>
+            <button type="button" id="topoCloseBtn" title="Cerrar topografía" aria-label="Cerrar topografía">×</button>
+          </div>
+          <p class="topo-help" id="topoSummary" aria-live="polite">Selecciona el punto A y después el punto B.</p>
+          <div class="topo-points">
+            <div class="topo-point" id="topoPointA">PUNTO A</div>
+            <div class="topo-point" id="topoPointB">PUNTO B</div>
+          </div>
+          <div class="topo-results" aria-label="Resultados de segmento A a B">
+            <div><span>Desnivel B − A</span><strong id="topoDelta">—</strong></div>
+            <div><span>Horizontal ENU</span><strong id="topoHorizontal">—</strong></div>
+            <div><span>Distancia 3D</span><strong id="topoSpatial">—</strong></div>
+            <div><span>Pendiente</span><strong id="topoSlope">—</strong></div>
+            <div><span>Ángulo vertical</span><strong id="topoAngle">—</strong></div>
+            <div><span>Azimut</span><strong id="topoAzimuth">—</strong></div>
+          </div>
+          <div class="topo-enu" id="topoEnu">—</div>
+          <div class="topo-actions">
+            <button type="button" id="topoUndoBtn" disabled>Deshacer</button>
+            <button type="button" id="topoClearBtn">Nuevo segmento</button>
+            <button type="button" id="topoExportBtn" disabled>↓ CSV</button>
+          </div>
+          <div class="topo-note">Coordenadas geográficas, UTM y XYZ sobre WGS84. Altura elipsoidal (NO ortométrica). Pendiente referida al plano horizontal ENU local en A. Las cifras no certifican precisión topográfica ni equivalen a coordenadas locales del proyecto.</div>
+        </div>
+        <div class="profile-panel" id="profilePanel" hidden aria-label="Generador de perfiles topográficos">
+          <div class="profile-header"><div><strong>Perfiles topográficos</strong><small>3D TILES · METASHAPE</small></div><button type="button" id="profileCloseBtn" aria-label="Cerrar perfiles" title="Cerrar">×</button></div>
+          <div class="profile-inputs">
+            <label>Tipo de perfil
+              <select id="profileMode">
+                <option value="longitudinal">Longitudinal · varios vértices</option>
+                <option value="transversal">Transversal · dos extremos</option>
+              </select>
+            </label>
+            <label>Intervalo de muestreo
+              <select id="profileSpacing">
+                <option value="0.5">0,5 m</option><option value="1">1 m</option>
+                <option value="2" selected>2 m</option><option value="5">5 m</option>
+                <option value="10">10 m</option>
+              </select>
+            </label>
+          </div>
+          <div class="profile-guidance"><span id="profileCount">0 vértices</span><p id="profileStatus" aria-live="polite">Marca puntos sobre la superficie del modelo.</p></div>
+          <div class="profile-actions">
+            <button type="button" id="profileGenerateBtn" disabled>Generar perfil</button>
+            <button type="button" id="profileUndoBtn" disabled>Deshacer</button>
+            <button type="button" id="profileNewBtn">Nuevo eje</button>
+          </div>
+          <div class="profile-chart-wrap"><svg id="profileChart" viewBox="0 0 680 255" role="img" aria-label="Gráfico de distancia horizontal frente a cota elipsoidal"><text x="340" y="112" text-anchor="middle" fill="#a9c0d1" font-size="15">Dibuja un eje para comenzar</text></svg></div>
+          <div class="profile-summary" id="profileSummary">Sin perfil calculado</div>
+          <div class="profile-stats" id="profileStats">Cota mínima: — · Cota máxima: — · Desnivel: —</div>
+          <button type="button" id="profileExportBtn" class="profile-export" disabled>↓ Exportar CSV de puntos</button>
+          <div class="profile-note">Distancia horizontal geodésica · altura elipsoidal WGS84. Máximo 300 muestras. No sustituye un MDT validado para cálculos de ingeniería.</div>
+        </div>
+        <div class="measure-panel" id="measurePanel" hidden aria-live="polite">
+          <div class="measure-panel-head"><strong id="measureModeLabel">Medición</strong><span id="measureCount">0 puntos</span></div>
+          <p id="measureInstruction">Selecciona puntos sobre el modelo.</p>
+          <div class="measure-result" id="measureStats">Selecciona puntos.</div>
+          <div class="measure-actions">
+            <button type="button" id="finishMeasureBtn" disabled title="Finalizar (Enter)">Finalizar</button>
+            <button type="button" id="undoMeasureBtn" disabled title="Deshacer punto (Retroceso)">Deshacer</button>
+            <button type="button" id="clearMeasureBtn" title="Borrar medición (Escape)">Limpiar</button>
+          </div>
+          <small>Enter: finalizar · Retroceso: deshacer · Esc: limpiar</small>
+        </div>
+        <div class="loading-layer" id="loadingLayer" role="status"><div class="load-spinner"></div><strong id="loadingTitle">Preparando escena…</strong><span id="loadingDetail">Inicializando motor 3D</span></div>
+        <div class="orientation-widget" aria-label="ViewCube y vistas del modelo">
+          <div class="orientation-title"><span>VIEWCUBE</span><small id="viewLabel">VISTA · LIBRE</small></div>
+          <div class="cube-stage"><div class="view-cube" id="viewCube">
+            <button type="button" class="cube-face face-front" data-view="south" aria-label="Vista desde el sur" title="Vista sur">S</button>
+            <button type="button" class="cube-face face-back" data-view="north" aria-label="Vista desde el norte" title="Vista norte">N</button>
+            <button type="button" class="cube-face face-right" data-view="east" aria-label="Vista desde el este" title="Vista este">E</button>
+            <button type="button" class="cube-face face-left" data-view="west" aria-label="Vista desde el oeste" title="Vista oeste">O</button>
+            <button type="button" class="cube-face face-top" data-view="top" aria-label="Vista de planta" title="Planta">SUP</button>
+            <div class="cube-face face-bottom" aria-hidden="true">INF</div>
+          </div></div>
+          <div class="orientation-presets" aria-label="Vistas rápidas">
+            <button type="button" data-view="top" title="Vista vertical de planta">Planta</button>
+            <button type="button" data-view="north" title="Mirar desde el norte">N</button>
+            <button type="button" data-view="east" title="Mirar desde el este">E</button>
+            <button type="button" data-view="south" title="Mirar desde el sur">S</button>
+            <button type="button" data-view="west" title="Mirar desde el oeste">O</button>
+            <button type="button" data-view="iso" title="Vista isométrica">ISO</button>
+          </div>
+          <button type="button" id="projectionToggle" class="projection-toggle" aria-pressed="false" title="Alterna proyección en perspectiva y ortográfica">Ortográfica: desactivada</button>
+        </div>
+        <div class="model-caption"><div class="caption-top"><span class="caption-dot">●</span><span id="stateText">Preparando visualización…</span></div><p id="modelDescription">Selecciona un modelo del catálogo para explorar su geometría y texturas.</p></div>
+        <div class="view-bottom-right"><label for="qualityRange">CALIDAD GRÁFICA</label><input type="range" id="qualityRange" min="0" max="3" step="1" value="2" aria-label="Calidad de visualización" aria-describedby="qualityDetails" title="Ajusta resolución y nivel de detalle"><strong id="qualityLabel">Alta</strong><small id="qualityDetails">Resolución 100% · umbral LOD 10 px</small></div>
+        <div class="coordinates" id="coords">POSICIÓN · —</div>
+      </section>
+      <footer class="footer"><div class="footer-item"><span>FORMATO</span><b id="footerFormat">Cesium 3D Tiles 1.1</b></div><div class="footer-item"><span>PROYECCIÓN</span><b id="footerProjection">Georreferenciada</b></div><div class="footer-item"><span>ENTORNO</span><b>GitHub Pages</b></div><div class="footer-item footer-switch"><label><input type="checkbox" id="globeToggle" checked> Mostrar globo</label></div></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.138.0/Build/Cesium/Cesium.js"></script>
+  <script src="assets/models.js"></script>
+  <script src="assets/profiles.js?v=6"></script>
+  <script src="assets/topography.js?v=6"></script>
+  <script src="assets/levels.js?v=6"></script>
+  <script src="assets/nex-ui.js"></script>
+  <script defer src="assets/app.js?v=nex02"></script>
+</body>
+</html>
