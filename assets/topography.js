@@ -191,7 +191,7 @@
       points.push(Cesium.Cartesian3.clone(position));
       if (points.length===2 && Cesium.Cartesian3.distance(points[0],points[1])<0.01) {
         points.pop();notify('Los puntos deben estar separados al menos 1 cm.');
-      }
+      } else { window.NexAnalytics?.event('topography_point','topography'); }
       draw();render();
     } catch (e) {
       console.error('Error de selección topográfica',e);
@@ -226,6 +226,7 @@
     const link=document.createElement('a');
     link.href=url;link.download='GeoBIM_Topografia_'+new Date().toISOString().slice(0,10)+'.csv';
     document.body.append(link);link.click();link.remove();
+    window.NexAnalytics?.event('export_generated','topography');
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function init(options) {
