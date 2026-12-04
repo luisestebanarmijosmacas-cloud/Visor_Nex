@@ -224,6 +224,7 @@
         $('profileStats').textContent = 'Mín: ' + fmt(low) + ' m · Máx: ' + fmt(high) +
           ' m · Rango: ' + fmt(high - low) + ' m · WGS84 elipsoidal';
         setStatus('Perfil calculado. Puedes exportarlo a CSV. Los huecos indican falta de geometría.', missing ? 'warning' : 'success');
+        window.NexAnalytics?.event('profile_generated',mode);
       }
     } catch (error) {
       if (revision === modelRevision) {
@@ -341,6 +342,7 @@
     a.href=url;
     a.download='GeoBIM_Perfil_'+mode+'_'+new Date().toISOString().slice(0,10)+'.csv';
     a.style.display='none';document.body.append(a);a.click();a.remove();
+    window.NexAnalytics?.event('export_generated','profile');
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function init(options) {
