@@ -22,7 +22,7 @@
         <div class="help-title">¿TIENES OTRO TILESET?</div>
         <p>Pega la dirección pública de un <code>tileset.json</code> (con CORS habilitado si es externo).</p>
         <form id="urlForm"><label for="tilesetUrl" class="sr-only">Dirección del tileset JSON</label><input id="tilesetUrl" type="url" placeholder="https://…/tileset.json" required><button type="submit" class="button button-secondary">Abrir URL ↗</button></form>
-      </div><div class="nex-access"><div class="nex-pilot">VISOR_NEX · V0.2 TEST</div><p id="nexAccessStatus">Modelo sintético desde Cloudflare R2.</p><p>Analítica propia: pendiente de implementación.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacidad</a></p></div>
+      </div><div class="nex-access"><div class="nex-pilot">VISOR_NEX · V0.3 TEST</div><p id="nexAccessStatus">Modelo sintético desde Cloudflare R2.</p><p id="nexAnalyticsStatus" aria-live="polite">Estadísticas desactivadas</p><p>Registro opcional de sesiones y uso de herramientas, sin coordenadas ni mediciones.</p><button type="button" id="nexAnalyticsToggle" class="button button-secondary">Aceptar estadísticas</button><p><a href="privacy.html" target="_blank" rel="noopener">Privacidad</a></p></div>
     </aside>
     <main class="main">
       <header class="topbar">
@@ -167,11 +167,12 @@
   </div>
   <div class="toast" id="toast" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/cesium@1.138.0/Build/Cesium/Cesium.js"></script>
+  <script src="assets/nex-analytics.js?v=03"></script>
   <script src="assets/models.js"></script>
-  <script src="assets/profiles.js?v=6"></script>
-  <script src="assets/topography.js?v=6"></script>
-  <script src="assets/levels.js?v=6"></script>
+  <script src="assets/profiles.js?v=nex03"></script>
+  <script src="assets/topography.js?v=nex03"></script>
+  <script src="assets/levels.js?v=nex03"></script>
   <script src="assets/nex-ui.js"></script>
-  <script defer src="assets/app.js?v=nex02"></script>
+  <script defer src="assets/app.js?v=nex03"></script>
 </body>
 </html>
