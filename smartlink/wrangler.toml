@@ -1,0 +1,10 @@
+name = "visor-nex-smartlink-test"
+main = "worker.mjs"
+compatibility_date = "2026-12-05"
+[vars]
+VIEWER_BASE = "https://luisestebanarmijosmacas-cloud.github.io/Visor_Nex/"
+[[d1_databases]]
+binding = "DB"
+database_name = "nex-smartlink-test"
+database_id = "REEMPLAZAR_CON_ID_REAL"
+migrations_dir = "migrations"
