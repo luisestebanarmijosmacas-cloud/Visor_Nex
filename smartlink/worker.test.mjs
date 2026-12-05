@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import worker,{validSlug,validatedTarget} from './worker.mjs';
+const base='https://viewer.example/Visor_Nex/';
+test('alias: límites y reservados',()=>{for(const s of ['pilaton','pilaton-dic26','abc'])assert.equal(validSlug(s),true);for(const s of ['admin','a','../x','PILATON','a/b','abc-'])assert.equal(validSlug(s),false)});
+test('destino: solo visor y modelo',()=>{assert.equal(validatedTarget(base+'?model=demo',base),base+'?model=demo');for(const s of ['https://evil.example/Visor_Nex/?model=demo',base+'?model=x&tileset=evil',base+'?model=x&model=y',base+'?model=x#foo',base+'other?model=x',base+'?model='])assert.throws(()=>validatedTarget(s,base))});
+const env={VIEWER_BASE:base,ADMIN_TOKEN:'x'.repeat(32),DB:{prepare(){throw Error('unexpected db call')}}};
+test('admin sin autorización',async()=>{const r=await worker.fetch(new Request('https://short.example/api/links'),env,{});assert.equal(r.status,401)});
+test('panel disponible y API separada',async()=>{const r=await worker.fetch(new Request('https://short.example/admin'),env,{});assert.equal(r.status,200);assert.match(await r.text(),/Nex SmartLink/)});
+test('resolución: activo, revocado, vencido, inexistente',async()=>{for(const [row,code] of [[{active:1,expires_at:null,target:base+'?model=demo',track:0},302],[{active:0,expires_at:null},410],[{active:1,expires_at:0},410],[null,404]]){const e={...env,DB:{prepare:()=>({bind:()=>({first:async()=>row})})}};const r=await worker.fetch(new Request('https://short.example/pilaton'),e,{});assert.equal(r.status,code);if(code===302)assert.equal(r.headers.get('Location'),base+'?model=demo')}});
