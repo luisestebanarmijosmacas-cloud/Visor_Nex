@@ -27,3 +27,9 @@ Desde el visor, con un modelo cargado, pulse **Report Studio**. No se suben los 
 Ventanas dinámicas vinculadas a cámaras/capas por proyecto; dibujo de polígonos libres, alineación automática, cuadrícula UTM real, escalas técnicas objetivo con encuadre, perfiles a escala fija, plantilla de cajetín avanzada, captura alta resolución por bloques, PDF directo, DXF/GeoPDF, permisos Creator Studio y control de revisiones persistente en backend. El visor demo público no proporciona autorización de exportación empresarial. No usar datos confidenciales en el demo.
 
 No sustituye CAD ni MDT validado. No certifica precisión. Se comprobó sintaxis JavaScript de los archivos modificados; falta prueba de ejecución y salida impresa.
+
+## V1.1 — marco y cajetín técnico A1/A3
+- Marco doble vectorial, referencias 1–12 y A–H y marcas centrales. Cajetín inferior derecho: A1 180×240 mm; A3 90×120 mm. Inspirado en el plano suministrado, sin incorporar sus datos ni archivo PDF al repositorio.
+- Revisiones (4 filas visibles incluida la actual), referencias (3 filas), institución, dependencia, proyecto, fase, sector, título, responsables, fecha, código, hoja y revisión. Logo PNG/JPEG opcional y local, embebido en el JSON.
+- Los elementos A1/A3 se limitan a la zona gráfica izquierda para evitar invadir el cajetín; al cargar un JSON anterior se reencuadran proporcionalmente. A4 conserva su presentación previa.
+- Pruebas: sintaxis JS, generación SVG estructural mediante DOM simulado, dimensiones, límites de plantillas predeterminadas y lectura/escritura JSON A1/A3/A4. Falta prueba visual en navegador e impresión física. No fusionado en main.
