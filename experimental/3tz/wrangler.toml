@@ -1,0 +1,14 @@
+name = "visor-nex-3tz-pilot"
+main = "worker.mjs"
+compatibility_date = "2026-12-05"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+NEX_3TZ_ENABLED = "false"
+NEX_3TZ_KEY = "pilot/demo-v001.3tz"
+NEX_ALLOWED_ORIGIN = "https://luisestebanarmijosmacas-cloud.github.io"
+
+[[r2_buckets]]
+binding = "NEX_3TZ_BUCKET"
+bucket_name = "visor-nex-3tz-pilot"
