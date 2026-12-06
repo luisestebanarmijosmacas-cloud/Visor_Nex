@@ -1,6 +1,6 @@
 # Nex SmartLink V1 · candidato independiente
 
-Acortador público de enlaces a modelos autorizados. No modifica index.html, assets/app.js, perfiles, MDT, 3TZ ni las ramas de móvil. El repositorio principal solo contiene un catálogo DEMO; Creator todavía no está en esta rama. La administración se sirve en /admin del Worker y podrá vincularse desde Creator cuando esté disponible.
+Acortador público de enlaces a modelos autorizados. V1.1 modifica únicamente el flujo Compartir en index.html y assets/app.js, con cliente/configuración aislados; no modifica perfiles, MDT, 3TZ ni ramas móviles. El repositorio principal solo contiene un catálogo DEMO; Creator todavía no está en esta rama. La administración se sirve en /admin del Worker y podrá vincularse desde Creator cuando esté disponible.
 
 ## Instalación en entorno TEST
 Se usa Wrangler como en experimental/3tz. No modificar el Worker R2 existente.
@@ -16,3 +16,10 @@ Alias únicos y no reutilizables, destino HTTPS limitado a VIEWER_BASE y un úni
 
 ## Siguiente integración
 Creator: seleccionar registro, obtener URL de modelo existente, abrir/vincular panel o implementar cliente autenticado (no exponer ADMIN_TOKEN). Mantener adaptador de modelos separado. Para privacidad, implementar autenticación de usuarios y autorización también en Worker de archivos/R2, nunca solo contraseña del alias. QR local, vistas guardadas, revisiones verificables, catálogo dinámico y permisos se implementarán tras inspección de Creator y contrato real del registro. No se han desplegado recursos, ni ejecutado pruebas en Cloudflare.
+
+## V1.1 — Compartir + Creator
+- Aplicar migración 0002 en local y remoto TEST, desplegar Worker y confirmar URL HTTPS exacta. Configurar assets/smartlink-config.js con el origen del Worker, terminado en / (vacío por defecto). Publicar el visor de prueba desde esta rama; VIEWER_BASE debe coincidir con origen y ruta de esa prueba.
+- Compartir espera un modelo cargado y llama POST /api/share sin credenciales. Resuelve alias preferido del Creator; en su ausencia crea una única URL auto-demo para el modelo DEMO expresamente permitido por AUTO_SHARE_MODELS. Otros modelos necesitan alias administrativo. No se aceptan destinos arbitrarios ni IDs no autorizados para creación automática. Si el servicio falla, copia enlace normal con aviso; ante 410/403 no copia. El catálogo público sigue siendo público: no equivale a control de acceso.
+- Creator: abrir `<worker>/admin?model=<id>` en otra pestaña (usar encodeURIComponent). El formulario preselecciona el modelo después de autenticarse. El panel permite crear alias preferido, cambiar la preferencia, revocar, reactivar y consultar estadísticas. Quitar preferencia antes de cambiar destino a otro modelo. Eliminar preferencia puede volver al alias automático si está permitido. No compartir ADMIN_TOKEN; no incluirlo en URL ni almacenamiento del navegador.
+- El Creator completo no está presente en el repositorio accesible; añadir en su módulo registro/publicación un botón que abra esta URL, tomando el ID del modelo registrado. No se ha modificado su código privado. 
+- Pruebas de aceptación: alias automático repetible, preferido personalizado prevalece, 410 para revocado/vencido, otros IDs sin preferencia no generan enlaces, CORS desde visor, timeout/fallback, aviso copia, selección cambia durante petición, móvil y PC. Aplicar ambas migraciones antes de probar. No hay despliegue automático.

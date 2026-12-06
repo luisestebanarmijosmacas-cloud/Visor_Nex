@@ -2,6 +2,8 @@ name = "visor-nex-smartlink-test"
 main = "worker.mjs"
 compatibility_date = "2026-12-05"
 [vars]
+# Only explicitly authorized public catalog models may auto-generate links.
+AUTO_SHARE_MODELS = "demo"
 VIEWER_BASE = "https://luisestebanarmijosmacas-cloud.github.io/Visor_Nex/"
 [[d1_databases]]
 binding = "DB"

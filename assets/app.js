@@ -383,9 +383,33 @@
   }
 
   async function share() {
-    const url = window.location.href;
-    try { await navigator.clipboard.writeText(url); notify('¡Enlace copiado! Puedes compartir este visor.'); }
-    catch (_e) { window.prompt('Copia la URL del visor:', url); }
+    const btn = $('shareBtn');
+    if (btn.disabled) return;
+    if (!currentModel || !currentTileset || currentModel.id.startsWith('url-')) {
+      notify('Selecciona un modelo publicado y espera que termine de cargar.'); return;
+    }
+    const modelId = currentModel.id;
+    const longUrl = new URL(window.location.href);
+    longUrl.search = ''; longUrl.hash = ''; longUrl.searchParams.set('model', modelId);
+    btn.disabled = true; btn.setAttribute('aria-busy','true');
+    let url = longUrl.href, shortened = false;
+    try {
+      if (window.NexSmartLink?.configured()) {
+        notify('Generando enlace corto…');
+        try { url = await window.NexSmartLink.resolve(modelId); shortened = true; }
+        catch (err) {
+          if (err.status === 410 || err.status === 403) { notify('Compartir está deshabilitado para este modelo.'); return; }
+          url = longUrl.href;
+        }
+      }
+      if (currentModel?.id !== modelId || !currentTileset) { notify('El modelo cambió. Vuelve a compartir.'); return; }
+      try {
+        await navigator.clipboard.writeText(url);
+        notify(shortened ? '¡Enlace corto copiado!' : 'Enlace normal copiado. SmartLink no disponible.');
+      } catch (_e) {
+        window.prompt(shortened ? 'Copia el enlace corto:' : 'SmartLink no disponible. Copia el enlace normal:', url);
+      }
+    } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
   }
   function setQuality() {
     const preset = QUALITY[Number($('qualityRange').value)] || QUALITY[2];
